@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import './VTCLandChatbot.css';
 
+const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
 const VTCLandChatbot = ({ isOpen, onClose, onOpenCalculator, onOpenCalendar, onExecuteReservation }) => {
   const [messages, setMessages] = useState([
     {
-      id: 1,
+      id: newId(),
       text: "Bonjour ! Je suis votre assistant VTCLand. Comment puis-je vous aider aujourd'hui ?",
       sender: 'bot',
       timestamp: new Date().toLocaleTimeString()
     }
   ]);
   const [inputMessage, setInputMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
 
   const quickReplies = [
     "Je veux réserver un VTC",
@@ -42,49 +45,58 @@ const VTCLandChatbot = ({ isOpen, onClose, onOpenCalculator, onOpenCalendar, onE
   };
 
   const handleSendMessage = () => {
-    if (inputMessage.trim()) {
-      const newMessage = {
-        id: messages.length + 1,
-        text: inputMessage,
-        sender: 'user',
-        timestamp: new Date().toLocaleTimeString()
-      };
-      
-      setMessages([...messages, newMessage]);
-      setInputMessage('');
-      
-      // Check for FAQ intents and simulate response
-      const intent = matchFAQ(newMessage.text);
-      setTimeout(() => {
-        let botText = "Merci pour votre message. Un agent va traiter votre demande sous peu.";
-        if (intent) botText = intent.reply;
+    if (!inputMessage.trim() || isSending) return;
 
-        const botResponse = {
-          id: messages.length + 2,
-          text: botText,
-          sender: 'bot',
-          timestamp: new Date().toLocaleTimeString()
-        };
-        setMessages(prev => [...prev, botResponse]);
-
-        // If intent is price, add a suggestion action
-        if (intent && intent.id === 'price') {
-          setMessages(prev => [...prev, { id: prev.length+1, text: 'Souhaitez-vous ouvrir la calculatrice de devis ?', sender: 'bot', timestamp: new Date().toLocaleTimeString(), suggestion: 'calculator' }]);
-        }
-      }, 800);
-    }
-  };
-
-  const handleQuickReply = (reply) => {
+    const userText = inputMessage.trim();
     const newMessage = {
-      id: messages.length + 1,
-      text: reply,
+      id: newId(),
+      text: userText,
       sender: 'user',
       timestamp: new Date().toLocaleTimeString()
     };
-    
-    setMessages([...messages, newMessage]);
-    
+
+    setMessages(prev => [...prev, newMessage]);
+    setInputMessage('');
+    setIsSending(true);
+
+    // Check for FAQ intents and simulate response
+    const intent = matchFAQ(userText);
+    setTimeout(() => {
+      let botText = "Merci pour votre message. Un agent va traiter votre demande sous peu.";
+      if (intent) botText = intent.reply;
+
+      setMessages(prev => [...prev, {
+        id: newId(),
+        text: botText,
+        sender: 'bot',
+        timestamp: new Date().toLocaleTimeString()
+      }]);
+
+      if (intent && intent.id === 'price') {
+        setMessages(prev => [...prev, {
+          id: newId(),
+          text: 'Souhaitez-vous ouvrir la calculatrice de devis ?',
+          sender: 'bot',
+          timestamp: new Date().toLocaleTimeString(),
+          suggestion: 'calculator'
+        }]);
+      }
+
+      setIsSending(false);
+    }, 800);
+  };
+
+  const handleQuickReply = (reply) => {
+    if (isSending) return;
+
+    setMessages(prev => [...prev, {
+      id: newId(),
+      text: reply,
+      sender: 'user',
+      timestamp: new Date().toLocaleTimeString()
+    }]);
+    setIsSending(true);
+
     // Réponse automatique basée sur la sélection
     setTimeout(() => {
       let botText = "";
@@ -103,14 +115,14 @@ const VTCLandChatbot = ({ isOpen, onClose, onOpenCalculator, onOpenCalendar, onE
         default:
           botText = "Je vous mets en relation avec notre service client.";
       }
-      
-      const botResponse = {
-        id: messages.length + 2,
+
+      setMessages(prev => [...prev, {
+        id: newId(),
         text: botText,
         sender: 'bot',
         timestamp: new Date().toLocaleTimeString()
-      };
-      setMessages(prev => [...prev, botResponse]);
+      }]);
+      setIsSending(false);
     }, 1000);
   };
 
@@ -122,36 +134,55 @@ const VTCLandChatbot = ({ isOpen, onClose, onOpenCalculator, onOpenCalendar, onE
     if (onOpenCalendar) onOpenCalendar();
   };
 
+  const addBotMessage = (text, extra = {}) => {
+    setMessages(prev => [...prev, { id: newId(), text, sender: 'bot', timestamp: new Date().toLocaleTimeString(), ...extra }]);
+  };
+
   const handleSubmitReservation = () => {
-    // Basic validation
-    if (!reservationForm.pickup || !reservationForm.destination || !reservationForm.date) {
-      setMessages(prev => [...prev, { id: prev.length+1, text: 'Merci de renseigner au minimum le départ, la destination et la date.', sender: 'bot', timestamp: new Date().toLocaleTimeString() }]);
+    const { pickup, destination, date } = reservationForm;
+    if (!pickup.trim() || !destination.trim() || !date) {
+      addBotMessage('Merci de renseigner au minimum le départ, la destination et la date.');
+      return;
+    }
+    if (pickup.trim().length > 200 || destination.trim().length > 200) {
+      addBotMessage('Les adresses ne peuvent pas dépasser 200 caractères.');
+      return;
+    }
+    const selectedDate = new Date(date);
+    if (isNaN(selectedDate.getTime()) || selectedDate < new Date(new Date().toDateString())) {
+      addBotMessage('Veuillez sélectionner une date valide (aujourd\'hui ou dans le futur).');
       return;
     }
 
     const reservation = { ...reservationForm };
-    // Optionally POST to a backend if VITE_RESERVATION_API is provided
     const apiEndpoint = import.meta.env.VITE_RESERVATION_API;
     if (apiEndpoint) {
-      setMessages(prev => [...prev, { id: prev.length+1, text: 'Envoi de la réservation au serveur...', sender: 'bot', timestamp: new Date().toLocaleTimeString() }]);
+      addBotMessage('Envoi de la réservation au serveur...');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
       fetch(apiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(reservation)
+        body: JSON.stringify(reservation),
+        signal: controller.signal
       }).then(async res => {
+        clearTimeout(timeoutId);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const body = await res.json();
-        setMessages(prev => [...prev, { id: prev.length+1, text: 'Réservation confirmée par le serveur.', sender: 'bot', timestamp: new Date().toLocaleTimeString() }]);
+        addBotMessage('Réservation confirmée par le serveur.');
         setShowReservationForm(false);
         if (onExecuteReservation) onExecuteReservation(body || reservation);
       }).catch(err => {
-        console.error('Reservation API error', err);
-        setMessages(prev => [...prev, { id: prev.length+1, text: 'Erreur lors de l’envoi au serveur. La réservation est enregistrée localement.', sender: 'bot', timestamp: new Date().toLocaleTimeString() }]);
+        clearTimeout(timeoutId);
+        const msg = err.name === 'AbortError'
+          ? 'Le serveur ne répond pas. La réservation est enregistrée localement.'
+          : 'Erreur lors de l\'envoi au serveur. La réservation est enregistrée localement.';
+        addBotMessage(msg);
         setShowReservationForm(false);
         if (onExecuteReservation) onExecuteReservation(reservation);
       });
     } else {
-      setMessages(prev => [...prev, { id: prev.length+1, text: `Réservation enregistrée : ${reservation.pickup} → ${reservation.destination} le ${reservation.date} à ${reservation.time || '—'}.`, sender: 'bot', timestamp: new Date().toLocaleTimeString() }]);
+      addBotMessage(`Réservation enregistrée : ${reservation.pickup} → ${reservation.destination} le ${reservation.date} à ${reservation.time || '—'}.`);
       setShowReservationForm(false);
       if (onExecuteReservation) onExecuteReservation(reservation);
     }
@@ -237,8 +268,15 @@ const VTCLandChatbot = ({ isOpen, onClose, onOpenCalculator, onOpenCalendar, onE
             value={inputMessage}
             onChange={(e) => setInputMessage(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+            disabled={isSending}
+            aria-label="Saisir un message"
           />
-          <button onClick={handleSendMessage} className="send-button">➤</button>
+          <button
+            onClick={handleSendMessage}
+            className="send-button"
+            disabled={isSending || !inputMessage.trim()}
+            aria-label="Envoyer le message"
+          >➤</button>
         </div>
       </div>
     </div>

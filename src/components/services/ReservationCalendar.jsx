@@ -1,42 +1,43 @@
 import React from 'react';
 import './ReservationCalendar.css';
 
-const ReservationCalendar = ({ isOpen, onClose, reservations: incomingReservations }) => {
-  // Future feature: const [selectedDate, setSelectedDate] = useState(new Date());
-  const sample = [
-    {
-      id: 1,
-      date: '2024-10-08',
-      time: '09:00',
-      pickup: 'Aéroport Charles de Gaulle',
-      destination: 'Paris Centre',
-      status: 'confirmé',
-      driver: 'Jean Dupont',
-      vehicle: 'Mercedes Classe E'
-    },
-    {
-      id: 2,
-      date: '2024-10-10',
-      time: '14:30',
-      pickup: 'Gare de Lyon',
-      destination: 'La Défense',
-      status: 'en cours',
-      driver: 'Marie Martin',
-      vehicle: 'BMW Série 5'
-    },
-    {
-      id: 3,
-      date: '2024-10-12',
-      time: '18:00',
-      pickup: 'Hôtel Plaza Athénée',
-      destination: 'Aéroport Orly',
-      status: 'à confirmer',
-      driver: 'Pierre Leblanc',
-      vehicle: 'Audi A6'
-    }
-  ];
+// Données de démonstration uniquement — remplacées dès qu'une vraie réservation existe
+const SAMPLE_RESERVATIONS = [
+  {
+    id: 'demo-1',
+    date: '2026-04-08',
+    time: '09:00',
+    pickup: 'Aéroport Montpellier-Méditerranée',
+    destination: 'Montpellier Centre',
+    status: 'confirmé',
+    driver: 'Jean Dupont',
+    vehicle: 'Mercedes Classe E'
+  },
+  {
+    id: 'demo-2',
+    date: '2026-04-10',
+    time: '14:30',
+    pickup: 'Gare Saint-Roch',
+    destination: 'Palavas-les-Flots',
+    status: 'en cours',
+    driver: 'Marie Martin',
+    vehicle: 'BMW Série 5'
+  },
+  {
+    id: 'demo-3',
+    date: '2026-04-12',
+    time: '18:00',
+    pickup: 'Antigone',
+    destination: 'Aéroport Montpellier-Méditerranée',
+    status: 'à confirmer',
+    driver: 'Pierre Leblanc',
+    vehicle: 'Audi A6'
+  }
+];
 
-  const reservations = incomingReservations && incomingReservations.length ? incomingReservations : sample;
+const ReservationCalendar = ({ isOpen, onClose, reservations: incomingReservations }) => {
+  const hasSample = !incomingReservations || incomingReservations.length === 0;
+  const reservations = hasSample ? SAMPLE_RESERVATIONS : incomingReservations;
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -67,6 +68,9 @@ const ReservationCalendar = ({ isOpen, onClose, reservations: incomingReservatio
         </div>
         
         <div className="calendar-content">
+          {hasSample && (
+            <p className="sample-notice">Exemples de réservations — vos vraies réservations apparaîtront ici.</p>
+          )}
           <div className="reservations-list">
             {reservations.map((reservation) => (
               <div key={reservation.id} className="reservation-card">

@@ -6,6 +6,14 @@ import QuoteCalculator from './services/QuoteCalculator';
 import Toast from './ui/Toast';
 import './HomeScreen.css';
 
+const CONTACT_PHONE = import.meta.env.VITE_CONTACT_PHONE || '+33783699229';
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'vtcland.contact@gmail.com';
+const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '33783699229';
+const WEBSITE_URL = import.meta.env.VITE_WEBSITE_URL || 'https://vtcland.com';
+const GOOGLE_REVIEW_URL = import.meta.env.VITE_GOOGLE_REVIEW_URL || 'https://www.google.com/search?q=VTCLAND+Montpellier+Avis';
+
+const TOAST_DURATION_MS = 3500;
+
 const HomeScreen = () => {
   const [showChatbot, setShowChatbot] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
@@ -19,28 +27,28 @@ const HomeScreen = () => {
       name: 'Téléphone',
       icon: '📞',
       color: '#4ACD56',
-      action: () => window.open('tel:+33783699229')
+      action: () => window.open(`tel:${CONTACT_PHONE}`)
     },
     {
       id: 'messages',
       name: 'Messages',
       icon: '💬',
       color: '#4ACD56',
-      action: () => window.open('sms:+33783699229?body=Bonjour, je souhaiterais réserver un VTC.')
+      action: () => window.open(`sms:${CONTACT_PHONE}?body=Bonjour, je souhaiterais réserver un VTC.`)
     },
     {
       id: 'whatsapp',
       name: 'WhatsApp',
       icon: '📱',
       color: '#25D366',
-      action: () => window.open('https://wa.me/33783699229?text=Bonjour, je souhaiterais réserver un VTC.')
+      action: () => window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=Bonjour, je souhaiterais réserver un VTC.`)
     },
     {
       id: 'mail',
       name: 'Mail',
       icon: '✉️',
       color: '#007AFF',
-      action: () => window.open('mailto:vtcland.contact@gmail.com?subject=Demande de réservation VTC&body=Bonjour, je souhaiterais réserver un VTC.')
+      action: () => window.open(`mailto:${CONTACT_EMAIL}?subject=Demande de réservation VTC&body=Bonjour, je souhaiterais réserver un VTC.`)
     },
     {
       id: 'vtcland',
@@ -68,24 +76,14 @@ const HomeScreen = () => {
       name: 'Safari',
       icon: '🌐',
       color: '#007AFF',
-      action: () => {
-        // Ouvrir le site WordPress
-        console.log('Ouverture du site WordPress...');
-        // TODO: Remplacer par l'URL du site WordPress
-        window.open('https://gold-eagle-452961.hostingersite.com/', '_blank');
-      }
+      action: () => window.open(WEBSITE_URL, '_blank')
     },
     {
       id: 'google',
       name: 'Google',
       icon: '🔍',
       color: '#EA4335',
-      action: () => {
-        // Ouvrir la page Google My Business pour laisser un avis
-        console.log('Ouverture de Google My Business...');
-        // TODO: Remplacer par l'URL de la page Google My Business
-        window.open('https://www.google.com/search?sca_esv=579135331b5c96bb&rlz=1C1CHBD_enFR1039FR1039&sxsrf=AE3TifOB08cVT1F0LyZh0a9Mu5GrwMg_ug:1759824359690&si=AMgyJEtREmoPL4P1I5IDCfuA8gybfVI2d5Uj7QMwYCZHKDZ-E4Pu_-TRGmKOYxXnYwS17CvHHkjT72WKrzzZuTlnq4Og4tLo9k3K0OvOZarx2wQd4VdAAw9Ii4RdXQceH4veWLNxEEb1hZw2yp6kigqrA8iwJW-dQ-qCpo6rF2q6Z4oVabwCNXM%3D&q=VTCLAND+-+VTC+Montpellier+-+Chauffeurs+priv%C3%A9s+Avis&sa=X&ved=2ahUKEwjmgM7O0JGQAxVeUqQEHWjDLAMQ0bkNegQIPhAE&biw=1920&bih=911&dpr=1', '_blank');
-      }
+      action: () => window.open(GOOGLE_REVIEW_URL, '_blank')
     }
   ];
 
@@ -134,21 +132,21 @@ const HomeScreen = () => {
             name="Téléphone"
             icon="📞"
             color="#4ACD56"
-            onClick={() => window.open('tel:+33123456789')}
+            onClick={() => window.open(`tel:${CONTACT_PHONE}`)}
             isDock={true}
           />
           <AppIcon
             name="Messages"
             icon="💬"
             color="#4ACD56"
-            onClick={() => window.open('sms:+33123456789?body=Bonjour, je souhaiterais réserver un VTC.')}
+            onClick={() => window.open(`sms:${CONTACT_PHONE}?body=Bonjour, je souhaiterais réserver un VTC.`)}
             isDock={true}
           />
           <AppIcon
             name="Safari"
             icon="🌐"
             color="#007AFF"
-            onClick={() => window.open('https://vtcland.com', '_blank')}
+            onClick={() => window.open(WEBSITE_URL, '_blank')}
             isDock={true}
           />
         </div>
@@ -161,10 +159,9 @@ const HomeScreen = () => {
         onOpenCalculator={() => setShowCalculator(true)}
         onOpenCalendar={() => setShowCalendar(true)}
         onExecuteReservation={(reservation) => {
-          console.log('Reservation exécutée:', reservation);
           setReservations(prev => [{ id: Date.now(), ...reservation }, ...prev]);
-          setToast({ text: 'Réservation ajoutée', timeout: 3500 });
-          setTimeout(() => setToast(null), 3500);
+          setToast({ text: 'Réservation ajoutée', timeout: TOAST_DURATION_MS });
+          setTimeout(() => setToast(null), TOAST_DURATION_MS);
           setShowChatbot(false);
           setShowCalendar(true);
         }}

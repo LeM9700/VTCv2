@@ -282,3 +282,11 @@
     padding: 16px;
   }
 }
+.form-error {
+  color: #FF3B30;
+  font-size: 0.85rem;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  background: rgba(255, 59, 48, 0.08);
+  border-radius: 6px;
+}

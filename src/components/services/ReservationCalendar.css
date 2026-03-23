@@ -261,3 +261,12 @@
     text-align: center;
   }
 }
+.sample-notice {
+  font-size: 0.8rem;
+  color: #8E8E93;
+  text-align: center;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  background: rgba(142, 142, 147, 0.1);
+  border-radius: 8px;
+}

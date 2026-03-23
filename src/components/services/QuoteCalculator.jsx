@@ -14,6 +14,7 @@ const QuoteCalculator = ({ isOpen, onClose }) => {
   
   const [quote, setQuote] = useState(null);
   const [isCalculating, setIsCalculating] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const vehicleTypes = [
     { id: 'standard', name: 'Véhicule Standard', price: 1.5, icon: '🚗' },
@@ -47,10 +48,11 @@ const QuoteCalculator = ({ isOpen, onClose }) => {
   };
 
   const calculateQuote = async () => {
-    if (!formData.pickup || !formData.destination) {
-      alert('Veuillez renseigner les adresses de départ et d\'arrivée');
+    if (!formData.pickup.trim() || !formData.destination.trim()) {
+      setFormError('Veuillez renseigner les adresses de départ et d\'arrivée.');
       return;
     }
+    setFormError('');
 
     setIsCalculating(true);
     
@@ -231,10 +233,12 @@ const QuoteCalculator = ({ isOpen, onClose }) => {
         </div>
         
         <div className="calculator-footer">
+          {formError && <p className="form-error" role="alert">{formError}</p>}
           <button
             className="calculate-btn"
             onClick={calculateQuote}
             disabled={isCalculating}
+            aria-label="Calculer le devis"
           >
             {isCalculating ? 'Calcul en cours...' : '💰 Calculer le devis'}
           </button>
